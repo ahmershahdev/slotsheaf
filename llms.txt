@@ -1,0 +1,11 @@
+# SlotSheaf
+
+> Multi-location appointment and reservation platform. WordPress project in repository planning stage.
+
+## Documentation
+
+- [README](https://github.com/ahmershahdev/slotsheaf/blob/main/README.md)
+- [Roadmap](https://github.com/ahmershahdev/slotsheaf/blob/main/docs/ROADMAP.md)
+- [Architecture](https://github.com/ahmershahdev/slotsheaf/blob/main/docs/ARCHITECTURE.md)
+- [Quality](https://github.com/ahmershahdev/slotsheaf/blob/main/docs/QUALITY.md)
+- [Security](https://github.com/ahmershahdev/slotsheaf/blob/main/docs/SECURITY-ENGINEERING.md)

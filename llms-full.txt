@@ -1,0 +1,345 @@
+# SlotSheaf
+
+> Planning stage. Planned scope and targets are described below.
+
+# SlotSheaf
+
+**Multi-location appointment and reservation platform**
+
+A PHP-first WordPress application with a custom theme, Gutenberg blocks and a domain plugin. Use WordPress APIs, REST endpoints and custom InnoDB tables for transactional invariants where necessary.
+
+> Status: repository foundation and planned development. Features, verification targets and diagrams describe intended scope; implementation and measured evidence are tracked by milestones.
+
+## Product scope
+
+- **Service catalog and availability** — Locations, resources and working schedules. Availability and search interface.
+- **Reservation and payment workflow** — Hold, confirm and reschedule reservations. Deposits and refund lifecycle.
+- **Communication and customer portal** — Customer account and booking history. Reminders and notifications.
+- **Staff and business operations** — Staff scheduling and exceptions. Reporting and service configuration.
+- **Workflow automation and integration** — Waitlist and capacity automation. Calendar interoperability.
+
+## Intended users
+
+Customer, provider, location manager, scheduler, finance operator, support agent, administrator.
+
+## Development roadmap
+
+| Milestone | Scope |
+| --- | --- |
+| [M1](https://github.com/ahmershahdev/slotsheaf/milestones) | Product research, architecture and repository foundation |
+| [M2](https://github.com/ahmershahdev/slotsheaf/milestones) | Identity, permissions and security foundation |
+| [M3](https://github.com/ahmershahdev/slotsheaf/milestones) | Service catalog and availability |
+| [M4](https://github.com/ahmershahdev/slotsheaf/milestones) | Reservation and payment workflow |
+| [M5](https://github.com/ahmershahdev/slotsheaf/milestones) | Communication and customer portal |
+| [M6](https://github.com/ahmershahdev/slotsheaf/milestones) | Staff and business operations |
+| [M7](https://github.com/ahmershahdev/slotsheaf/milestones) | Workflow automation and integration |
+| [M8](https://github.com/ahmershahdev/slotsheaf/milestones) | Security hardening, UX, SEO and reliability |
+| [M9](https://github.com/ahmershahdev/slotsheaf/milestones) | Complete verification, multi-user stress and defect repair |
+| [M10](https://github.com/ahmershahdev/slotsheaf/milestones) | Final readiness, documentation and project showcase |
+
+See the [detailed roadmap](docs/ROADMAP.md) and [GitHub milestones](https://github.com/ahmershahdev/slotsheaf/milestones).
+
+## Engineering documentation
+
+- [Architecture and proposed ERD](docs/ARCHITECTURE.md)
+- [Original design, SEO and performance](docs/DESIGN.md)
+- [Security engineering and threat model](docs/SECURITY-ENGINEERING.md)
+- [Testing and 5–10-user scenario plan](docs/QUALITY.md)
+- [GitHub wiki](https://github.com/ahmershahdev/slotsheaf/wiki) · [Wiki publication source](docs/wiki/README.md)
+
+## Development and demonstration
+
+M1 establishes the reproducible Docker Compose stack with pinned versions, seeded example content and initial automated checks. M10 publishes verified clean-clone instructions, actual logo, architecture, ERD, technical stack, aligned screenshot grid and test evidence. Local demonstrations are required; external hosting is optional. Free PHP/MySQL hosting can be evaluated for small portfolio demos. Stress tests run on isolated local Docker infrastructure.
+
+## Contributing and license
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [GPL-2.0-or-later](LICENSE)
+
+
+# Proposed architecture
+
+A PHP-first WordPress application with a custom theme, Gutenberg blocks and a domain plugin. Use WordPress APIs, REST endpoints and custom InnoDB tables for transactional invariants where necessary.
+
+```mermaid
+flowchart TD
+    U[Browser and editor] --> S[HTTPS reverse proxy]
+    S --> WP[WordPress PHP and theme]
+    WP --> E[Custom domain plugin and REST controllers]
+    E --> DB[(MySQL or MariaDB)]
+    E --> C[(Scoped object cache)]
+    E --> J[Scheduled jobs and workers]
+    J --> DB
+    E --> Q[Upload quarantine]
+    Q --> V[ClamAV validation]
+    V --> F[Screened file storage]
+    E --> O[Audit, metrics and logs]
+    J --> O
+```
+
+## Technology stack
+
+| Layer | Planned technology |
+| --- | --- |
+| Core | WordPress, supported PHP, MySQL or MariaDB, WP-CLI |
+| Platform | Custom block theme, Gutenberg blocks, WordPress REST and PHP plugin |
+| Frontend | PHP templates, semantic HTML, modern CSS, JavaScript/TypeScript where appropriate |
+| Domain | WordPress capability/nonce APIs, validated REST, InnoDB constraints and migrations |
+| Jobs and caching | WP-Cron with controlled runner or Action Scheduler, optional Redis object cache |
+| Security | HTTPS proxy, ClamAV quarantine, scoped secrets, audit and rate limits |
+| Infrastructure | Docker Compose, GitHub Actions, local mail/payment simulators where applicable |
+| Tests | PHPUnit, Xdebug branch coverage, PHPCS/WPCS, PHPStan, Vitest, Playwright, axe, k6 |
+
+## Domain model (initial logical ERD)
+
+```mermaid
+erDiagram
+    LOCATION ||--o{ RESOURCE : hosts
+    PROVIDER ||--o{ AVAILABILITY : defines
+    CUSTOMER ||--o{ BOOKING : requests
+    RESOURCE ||--o{ BOOKING : reserves
+    BOOKING ||--o{ PAYMENT : records
+    BOOKING ||--o{ CHANGE_EVENT : tracks
+```
+
+Use WordPress post types, taxonomy and metadata for editorial entities. Use custom InnoDB tables, transactions, constraints and atomic updates for high-integrity, concurrent records when needed. Define ownership, capabilities, data retention, foreign/key constraints, cache invalidation, idempotency and safe migration/backfill. Keep role checks close to every mutation and read query. Use core APIs and extension hooks; keep third-party distributions and install artifacts outside Git.
+
+## Planned repository layout
+
+```text
+wp-content/themes/slotsheaf/   Custom theme or child theme
+wp-content/plugins/slotsheaf-core/   Custom domain plugin and widgets
+config/   Local and test configuration templates
+infra/    Docker Compose and supporting service config
+tests/    PHP and JavaScript unit, integration, E2E, load, security tests
+docs/     Architecture, roadmap, security, UX and wiki source
+```
+
+
+# SlotSheaf delivery roadmap
+
+All ten milestones are open planning stages. Tests, threat controls and documentation are maintained throughout development. Each issue requires implementation, appropriate tests and verifiable acceptance evidence; dates follow estimation.
+
+## M1 - Product research, architecture and repository foundation
+
+### Define product scope, journeys and visual design
+
+Map requirements and every role (Customer, provider, location manager, scheduler, finance operator, support agent, administrator) to tasks, acceptance criteria, sitemap and wireframes. Review three relevant Awwwards references, define original design tokens, accessibility and performance budgets.
+
+### Establish reproducible WordPress engineering foundation
+
+Define WordPress integration boundaries, GPL-compatible licenses, ADRs, logical ERD, REST contracts and migrations. Implement pinned PHP/WordPress/plugin versions, Docker Compose development and test profiles, synthetic seeds and CI lint/test foundation.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M2 - Identity, permissions and security foundation
+
+### Identity lifecycle and authorization
+
+Implement unique normalized verified email, maintained disposable-domain checks with an appeal path, strong password policy and vetted WordPress hashing, MFA/recovery, secure session rotation, role/capability and object-level access checks, abuse restrictions and explicit authorization tests.
+
+### Secure WordPress infrastructure and request boundaries
+
+Implement CSRF nonce and origin checks, request validation, SQL injection and output-escaping tests, nonce-based CSP compatibility, throttling, signed replay-safe callbacks where used, audited moderation, ClamAV upload quarantine, safe secrets and least-privilege services.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M3 - Service catalog and availability
+
+### Locations, resources and working schedules
+
+Develop provider calendars, recurring hours, exceptions, timezones, service duration and capacity.
+
+### Availability and search interface
+
+Build customer filters, accessible time selection, live availability and staff calendar views.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M4 - Reservation and payment workflow
+
+### Hold, confirm and reschedule reservations
+
+Implement transactionally enforced capacity, temporary holds, cancellation rules and waitlist with concurrent slot tests.
+
+### Deposits and refund lifecycle
+
+Use sandbox payments, signed replay-safe webhooks, immutable fee rules and refund/reconciliation controls.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M5 - Communication and customer portal
+
+### Customer account and booking history
+
+Expose owned bookings, rescheduling, attendance and receipt access with secure signed references.
+
+### Reminders and notifications
+
+Implement local mail queue, timezone-aware reminders, opt-out, delivery status and retry/deduplication.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M6 - Staff and business operations
+
+### Staff scheduling and exceptions
+
+Build admin calendar, time-off, resource reassignment, conflict warnings and permission checks.
+
+### Reporting and service configuration
+
+Deliver booking utilization, no-show and cancellation metrics, duration/pricing editor and audit exports.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M7 - Workflow automation and integration
+
+### Waitlist and capacity automation
+
+Implement ordered waitlist offers with expiry, revalidation, duplicate prevention and manual review.
+
+### Calendar interoperability
+
+Implement scoped ICS/API exports, signed callbacks, job recovery, reconciliation and privacy controls.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M8 - Security hardening, UX, SEO and reliability
+
+### Complete responsive UI, accessibility and discoverability
+
+Finish design system, keyboard/screen-reader checks and WCAG 2.2 AA, real HTTP error pages and network-aware offline/reconnect states. Use clean slugs, canonical, breadcrumbs, sitemap, JSON-LD (LocalBusiness, Service, BreadcrumbList), gzip/Brotli, cache invalidation and performance budgets.
+
+### Execute threat model and recovery hardening
+
+Verify all security controls, tamper-evident audit, rate/abuse controls, corrupt and malicious upload cases, concurrency and replay defenses, scoped caches, backup/restore, secret/dependency scans, logging and resource limits. Resolve and retest defects.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M9 - Complete verification, multi-user stress and defect repair
+
+### 100% first-party branch coverage and full E2E testing
+
+Map every role/action and endpoint, block/widget, plugin hook, job and state transition to tests. Use PHPUnit and Xdebug branch coverage, JS coverage and Playwright Chromium/Firefox/WebKit across viewport sizes, validation/denial/failure cases, accessibility and visual regression. Fix defects and rerun.
+
+### Docker smoke, 5–10 simultaneous users and stress suites
+
+Build an isolated Docker test stack; exercise every permitted and forbidden user workflow in concurrent groups of 5 and 10, with distinct accounts, synchronization barriers, invariant checks, smoke, k6 load/stress/spike/soak, restarts and offline recovery. Record breakpoints, fix failures, add regression tests and rerun.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+## M10 - Final readiness, documentation and project showcase
+
+### Verify clean-clone release and publish evidence
+
+Rebuild and seed from a fresh clone; run full CI, branch coverage, browser matrix, concurrent user/load tests, security checks, restore drill and SBOM. Document real measurements, remaining limits and defects; tag only after acceptance. Hosted deployment remains optional.
+
+### Complete README, GitHub Wiki and repository showcase
+
+Create original SlotSheaf logo and actual 2x2 or 3x3 screenshot grid from passing build with alt text and consistent cropping; update architecture, ERD, stack, setup/demo guide, security and quality evidence; publish wiki, llms.txt and llms-full.txt from public docs. Validate links, formatting, reproducibility and platform exports.
+
+**Exit criteria:** Both workstreams pass their acceptance checks, relevant tests run, defects are resolved and documentation matches verified behavior.
+
+
+# Verification and release test strategy
+
+## Required quality gates
+
+- Maintain requirements-to-test traceability for every role, permitted/denied action, domain invariant, page, REST route, plugin hook, block/widget render/control, job, import/export and integration. Add tests incrementally, repeat full suite in M9/M10. Roles: Customer, provider, location manager, scheduler, finance operator, support agent, administrator.
+- Target 100% first-party project-wide branch coverage across custom PHP and JavaScript/TypeScript. Use PHPUnit with Xdebug branch/path coverage (configure branch coverage explicitly) and Vitest/Istanbul or equivalent for JS. Track statements, functions and lines; report per package and merged where valid. Exclude only documented third-party/core/generated/vendor fixtures. Exercise edge cases, denied paths, assertions and mutation tests for critical invariants. Coverage claims require actual reports.
+- Unit, WordPress integration, API contract, migration/rollback, property-based, authorization matrix, concurrency/race, component, visual regression, accessibility and security tests. Test clean activation, update and deactivation, multisite only if supported, plugin compatibility and import/export. Verify relevant WordPress hooks, REST permissions and caches.
+- Playwright runs Chromium, Firefox, WebKit, desktop/mobile/tablet with distinct accounts, isolated contexts, synthetic seed, real PHP/database/workers and sandbox payment/email adapters as applicable. Verify every task with success, denial, error, retries and slow/offline networks; collect failure traces, console errors, screenshots and reproducible identifiers.
+- Docker Compose test profile: fresh build, pinned dependencies, initialization/seed, isolate network, service readiness, health and smoke, restarts, failure recovery, graceful shutdown, migrations, persistence, backups/restore, queue replay and service resource constraints. Run from clean clone with no production secrets.
+- Simulate 5 concurrent distinct user accounts, then 10, distributed across all applicable roles. Use a role/action coverage ledger; repeat with permutations until every task is exercised. Coordinate collision cases (same record, final slot/unit, stale edits, duplicate callbacks); assert invariants via authorized API/database checks. Fix failures, add regression case, rerun entire suite and record results.
+- Use k6 on isolated local Docker stack for smoke, baseline, ramp, load, stress, spike and soak; establish realistic p50/p95/p99, throughput/error/resource ceilings, worker delay, response correctness and database utilization. Document machine, seed, load generator and discovered breakpoints. Resolve regressions and rerun; keep free demonstration hosting out of load tests.
+- Security: ASVS traceability, authorization, CSRF/CSP, SSRF/SQLi/XSS, audit and signing, throttling, bans, corrupt/malicious file tests, replay, race conditions, dependency/secret scanning and safe local scans. Validate future AI prompt-injection controls only where an AI component exists.
+- Accessibility and SEO: axe, manual keyboard/screen-reader, contrast, reduced motion, fonts and responsive states; verify status codes, metadata/canonical, JSON-LD, breadcrumbs, private routes, Brotli/gzip, cache invalidation and actual offline/reconnection behavior.
+
+## Project-specific journeys
+
+1. Locations, resources and working schedules — Develop provider calendars, recurring hours, exceptions, timezones, service duration and capacity. Availability and search interface — Build customer filters, accessible time selection, live availability and staff calendar views.
+2. Hold, confirm and reschedule reservations — Implement transactionally enforced capacity, temporary holds, cancellation rules and waitlist with concurrent slot tests. Deposits and refund lifecycle — Use sandbox payments, signed replay-safe webhooks, immutable fee rules and refund/reconciliation controls.
+3. Customer account and booking history — Expose owned bookings, rescheduling, attendance and receipt access with secure signed references. Reminders and notifications — Implement local mail queue, timezone-aware reminders, opt-out, delivery status and retry/deduplication.
+4. Staff scheduling and exceptions — Build admin calendar, time-off, resource reassignment, conflict warnings and permission checks. Reporting and service configuration — Deliver booking utilization, no-show and cancellation metrics, duration/pricing editor and audit exports.
+5. Waitlist and capacity automation — Implement ordered waitlist offers with expiry, revalidation, duplicate prevention and manual review. Calendar interoperability — Implement scoped ICS/API exports, signed callbacks, job recovery, reconciliation and privacy controls.
+
+## M9/M10 closure
+
+Publish actual branch coverage reports, user/action matrix, browser and Docker smoke traces, stress results before/after repair, resource measurements, accessibility and security reports, verified backup/restore and SBOM. File defects with severity, role, seed, reproduction, observed/expected, root cause and regression evidence. Release only when checks pass and blocking defects are repaired. Capture real logo, screenshot grid and diagrams; document local run steps. Hosted deployment is optional.
+
+## References
+
+- [Playwright test isolation](https://playwright.dev/docs/browser-contexts)
+- [Playwright traces](https://playwright.dev/docs/trace-viewer)
+- [PHPUnit code coverage](https://docs.phpunit.de/en/12.5/code-coverage.html)
+- [Xdebug code coverage](https://xdebug.org/docs/code_coverage)
+- [k6 scenarios](https://grafana.com/docs/k6/latest/using-k6/scenarios/)
+
+
+# Security engineering and threat model
+
+Status: planned control baseline. Maintain a traceable OWASP ASVS control matrix, threat model, abuse cases, tests and actual evidence from M2 through M10.
+
+## Identity and authorization
+
+- Use verified, normalized and unique email with maintained disposable-domain policy and false-positive review. Enforce long strong passwords, breached-password screening, vetted current WordPress password hashing, MFA and recovery paths. Rate-limit login/reset/invites; avoid enumeration, stuffing and lockout abuse. Expire and hash reset/verification tokens; revoke sessions on security events.
+- Enforce least privilege, capability checks and resource ownership on every WordPress admin action, REST route permission_callback, widget action, file and background job. Guard IDOR/BOLA, privilege escalation, tenant leakage, overbroad REST _fields/projections and private content export. Treat URL IDs, metadata and form fields as untrusted.
+- Apply WordPress CSRF nonces, checks of origin and capabilities to authenticated writes. Nonces alone do not authorize actions. Use fresh per-response CSP script/style nonces or approved hashes, test compatibility with actual theme/editor/checkout, avoid broad unsafe-inline/eval; enforce restrictive framing, HTTPS/HSTS for deployed TLS, secure HttpOnly/SameSite cookies, CORS allowlists, content-type and referrer policy.
+
+## Request and state integrity
+
+- Validate inputs by allowlist, type, range, size/depth; use prepared $wpdb queries and WordPress APIs, strict filter/projection allowlists, safe JSON serialization, context-appropriate output escaping and HTML allowlists. Test SQL injection, XSS, SSRF, CSRF, directory traversal, XXE, command/template injection, object injection/deserialization, mass assignment, malicious redirects and prototype pollution for JS.
+- Apply per-IP/account/route limits, throttles and quotas, connection/body/timeout limits, bounded jobs, concurrency caps, backpressure and graceful 429/503. Test DoS/PDoS destructive requests, resource exhaustion, bans and evasion. Implement reasoned temporary blocks and reviewed permanent bans/blacklists, expiry, appeal and unban; audit all enforcement actions.
+- Use transactions, unique constraints, atomic condition updates, optimistic versions, idempotency keys, outbox/inbox deduplication and bounded retries. Verify HMAC/asymmetric digital signatures with timestamp, constant-time compare and replay checks for webhooks and signed artifacts. Enforce invariants with synchronized concurrent operations and recovery tests.
+- Record append-only, tamper-evident audit events with actor, scope, timestamp, request identifier, redacted changes, policy and outcome; use hash chaining or signatures where integrity warrants. Separate audit access from ordinary administration, verify hash integrity and record restore evidence. Never log passwords, tokens or sensitive raw user content.
+
+## Files, secrets and dependency security
+
+- Enforce upload quarantine, file count/size limits, extension/MIME/magic checks, image decode/re-encode where appropriate, parser sandbox, decompression limits, safe names and storage paths, checksum, ClamAV scanning and restrictive delivery access. Reject corrupt, spoofed, truncated, malformed and polyglot files. Fail closed or keep quarantine on scanner outage. Use harmless EICAR and malformed fixtures only in an isolated development environment.
+- Store credentials outside source, images, bundled JS, template exports and logs; use environment secrets, limited scopes, strong random tokens, rotate and revoke. Separate public media from private data; enforce retention, consent, deletion, opt-out and backup/restore. Use synthetic demonstration and test data.
+- Pin WordPress, PHP, packages and plugins to verified supported releases; verify WP-CLI core checksums and trusted dependencies. Maintain Composer/npm locks, PHPCS/WPCS, PHPStan, dependency audit, secret scan, SBOM, container SCA, safe local ZAP checks, minimal workflow permissions and action SHA pins. No paid plugin/asset archives or proprietary license keys committed. Test plugin compatibility and safe upgrades/rollback.
+- Treat any future AI, imported text, remote data or uploaded instructions as untrusted. If a model-driven feature is approved later, isolate retrieval and execution; typed allowlisted actions, permission checks, output validation, approval for high-impact writes, budgets, no arbitrary code/SQL, direct/indirect prompt injection, exfiltration and poisoning tests. Any automated action must follow normal domain authorization.
+
+## Domain-specific threats
+
+- Service catalog and availability: verify actor boundaries, malicious input, duplicate actions, stale state and rollback in locations, resources and working schedules and availability and search interface.
+- Reservation and payment workflow: verify actor boundaries, malicious input, duplicate actions, stale state and rollback in hold, confirm and reschedule reservations and deposits and refund lifecycle.
+- Communication and customer portal: verify actor boundaries, malicious input, duplicate actions, stale state and rollback in customer account and booking history and reminders and notifications.
+- Staff and business operations: verify actor boundaries, malicious input, duplicate actions, stale state and rollback in staff scheduling and exceptions and reporting and service configuration.
+- Workflow automation and integration: verify actor boundaries, malicious input, duplicate actions, stale state and rollback in waitlist and capacity automation and calendar interoperability.
+
+## Release gate
+
+Resolve critical/high findings and all auth/data-integrity or malware boundary failures; verify tests after remediation. Record incident response steps, key revocation, containment, restore and evidence. Run security and load checks only on authorized isolated environments.
+
+## References
+
+- [WordPress hardening](https://wordpress.org/documentation/article/hardening-wordpress/)
+- [WordPress security APIs](https://developer.wordpress.org/apis/security/)
+- [OWASP ASVS](https://asvs.owasp.org/)
+- [OWASP file upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [OWASP LLM prompt injection prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+
+
+# Design, accessibility, SEO and performance
+
+## Original visual direction
+
+Calendar-first interface, accessible date selection and clear booking steps; mobile-first schedules and staff views.
+
+Study at least three relevant Awwwards sites during M1 and record original design decisions, accessibility trade-offs and performance measurements. Use [Awwwards mobile excellence](https://www.awwwards.com/mobile-excellence-guidelines.pdf) for mobile navigation, visible primary actions, predictable forms, compressed assets and native browser behavior; use its [mobile performance guidance](https://www.awwwards.com/brainfood-mobile-performance-vol3.pdf) for purposeful informative imagery. Build an original component system rather than copying designs.
+
+- Define sitemap, type scale, spacing, responsive tokens and light/dark/system themes where helpful. Ensure semantic headings, landmarks, form labels, visible focus, touch and keyboard navigation, accessible modals, error/empty/loading states and WCAG 2.2 AA. Review via axe and manual screen-reader/keyboard/zoom checks.
+- Use motion only to communicate context. CSS and GSAP where useful; lazy-load Three.js for genuine interactive visualization or useful product examination, with static alternative. Lenis is optional on appropriate editorial pages; maintain native scrolling and reduced-motion support. Keep checkout, forms and admin workflows direct.
+- Target LCP ≤ 2.5s, INP ≤ 200ms and CLS ≤ 0.1 on measured devices. Optimize responsive WebP/AVIF images, responsive srcset, lazy-loading, critical CSS, fonts, caching and asset budgets. Negotiate gzip/Brotli; compare cold and warm loads.
+- Provide public server-rendered semantic HTML with unique titles, descriptions, canonical, social metadata, sitemap and robots, clean stable slugs/redirects and breadcrumbs. Validate JSON-LD (LocalBusiness, Service, BreadcrumbList) against visible content. Prevent indexing of private/admin/checkout pages using access controls plus applicable noindex directives. Return genuine 404/403/500 codes with accessible error pages.
+- Scope page, object and HTTP caches to authorization and content; invalidate after content or stock writes. Avoid caching personal, admin or payment responses. Use ETag/Last-Modified and immutable fingerprinted assets where applicable. Test invalidation, cache leakage, stale responses and proxy variation.
+- Network states: Show public services and previously viewed slots as stale; require live verification for reservation or payment. Detect failed requests and reconnect, explain what remains possible, show a retry and accessible offline page. Avoid replaying non-idempotent mutations. Service worker must exclude private, sensitive and payment responses.
+- Generate public-only llms.txt and llms-full.txt from actual documentation at release. Provide real logo and consistent 2x2 or 3x3 screenshot grid with alt text and accurate summaries in README and wiki during M10.
+
+## References
+
+- [Awwwards mobile excellence guidelines](https://www.awwwards.com/mobile-excellence-guidelines.pdf)
+- [Awwwards mobile performance](https://www.awwwards.com/brainfood-mobile-performance-vol3.pdf)
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [Web Vitals](https://web.dev/articles/vitals)
+- [WordPress accessibility handbook](https://developer.wordpress.org/themes/functionality/accessibility/)
